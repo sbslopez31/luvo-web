@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: lts/*
       - name: Revisar que el JavaScript no tenga errores de sintaxis
-        run: node --check public/app.js && node --check server.js
+        run: node --check public/app.js && node --check public/intro.js && node --check server.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

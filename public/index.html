@@ -8,10 +8,11 @@
 <meta name="description" content="Luvo: lavandería autoservicio de 15 kg, coworking y lockers en Chapinero, Bogotá. Muy pronto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="in-intro">
+<div class="loader" id="loader" aria-hidden="true"><span id="loaderTxt">~≈=-+~≈=-+~≈</span><small id="loaderPct">000%</small></div>
 
 <header class="hud">
   <a class="logo" href="#inicio" aria-label="Luvo, inicio">
@@ -41,6 +42,33 @@
 <canvas id="foam" aria-hidden="true"></canvas>
 
 <main>
+  <!-- INTRO 3D: la torre se arma -->
+  <section id="intro" class="intro" data-phase="Carga" data-foam="0" aria-label="Presentación: la torre de lavado y secado de Luvo se arma pieza por pieza">
+    <div class="stick">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <svg id="leaders" class="leaders" aria-hidden="true"></svg>
+      <div id="tags" class="tags" aria-hidden="true"></div>
+      <div class="ui">
+        <div class="tl">
+          <span class="wm big">L<span class="u">UV</span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M30.5 33.5A16 16 0 1 1 36 20" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round"/><circle cx="20" cy="20" r="4.6" fill="var(--teal)"/></svg></span>
+          <p class="mono">// Chapinero © 2026<br>Lavandería autónoma.<br>Coworking y lockers.</p>
+        </div>
+        <div class="tr mono">
+          <p class="mono-h">////// Manifiesto</p>
+          <p>Lavar no debería costarte la tarde. Cuatro torres de 15 kg, pago central y un lugar para seguir con tu día.</p>
+        </div>
+        <div class="bl mono">
+          <p id="introHint">Desliza para<br>armar la torre.</p>
+          <button id="sound" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Sonido: off</span></button>
+        </div>
+        <div class="br mono">
+          <p>Flying Fish SWD-15<br>Lavadora + secadora a gas</p>
+          <p class="state" id="introState" aria-live="polite">Piezas sueltas</p>
+        </div>
+      </div>
+      <div class="intro-fade" id="introFade"></div>
+    </div>
+  </section>
   <!-- REMOJO -->
   <section id="inicio" class="pin hero" data-phase="Remojo" data-foam="0.35">
     <div class="stick">
@@ -205,6 +233,8 @@
   <p>Lavandería autónoma, coworking y lockers · Chapinero, Bogotá · Muy pronto</p>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="intro.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
