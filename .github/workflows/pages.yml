@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: lts/*
       - name: Revisar que el JavaScript no tenga errores de sintaxis
-        run: node --check public/app.js && node --check server.js
+        run: for f in public/app.js public/soap.js public/en.js server.js; do node --check $f || exit 1; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

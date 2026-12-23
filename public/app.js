@@ -12,17 +12,61 @@ const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
 const progress = s => { const r = s.getBoundingClientRect(), run = r.height - innerHeight; return run > 0 ? clamp(-r.top / run) : 0; };
 const visible = s => { const r = s.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-const pesos = n => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+const pesos = n => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, lang === 'en' ? ',' : '.');
+
+/* ---------- Ajustes de Luvo ---------- */
+const WHATSAPP = ''; // número con indicativo y sin espacios, por ejemplo 573001234567
+const HORARIO = [6, 21]; // horario tentativo, en horas
+
+/* ---------- Español / inglés ---------- */
+const askedEn = /[?&]lang=en\b/.test(location.search);
+let lang = 'es';
+try { lang = localStorage.getItem('luvo-idioma') === 'en' ? 'en' : 'es'; } catch {}
+if (askedEn) lang = 'en';
+const t = s => lang === 'en' ? EN[s] ?? s : s;
+const redraw = []; // funciones que vuelven a pintar lo que escribe el script
+const texts = [], attrs = [];
+{
+  const w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT, n => n.parentElement.closest('script,style,[data-dyn],.lang') ? NodeFilter.FILTER_REJECT : /[^\s\d]/.test(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP);
+  while (w.nextNode()) { const n = w.currentNode, es = n.data.trim(); texts.push([n, es, n.data]); }
+  $$('[aria-label],[alt]').forEach(e => { if (e.closest('.lang')) return; for (const a of ['aria-label', 'alt']) if (e.getAttribute(a)) attrs.push([e, a, e.getAttribute(a)]); });
+}
+function setLang(l, save) {
+  lang = l; document.documentElement.lang = l;
+  texts.forEach(([n, es, raw]) => { n.data = raw.replace(es, () => t(es)); });
+  attrs.forEach(([e, a, es]) => e.setAttribute(a, t(es)));
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.lang === l));
+  if (save) try { localStorage.setItem('luvo-idioma', l); } catch {}
+  redraw.forEach(f => f());
+}
+$$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.lang, true)));
+const paint = f => { redraw.push(f); };
+window.Luvo = { t, reduce, paint: f => { paint(f); f(); } };
+
+/* ---------- WhatsApp ---------- */
+const ASK = {
+  duda: ['Hola Luvo, tengo una pregunta.', 'Hi Luvo, I have a question.'],
+  programa: ['Hola Luvo, no sé qué programa usar para mi ropa.', 'Hi Luvo, I am not sure which program to use for my clothes.'],
+  maquina: ['Hola Luvo, estoy en el local y necesito ayuda con la máquina.', 'Hi Luvo, I am at the shop and need help with the machine.'],
+  precio: ['Hola Luvo, quiero saber de precios y lockers.', 'Hi Luvo, I would like to know about prices and lockers.']
+};
+const toast = $('#toast'); let toastT;
+paint(() => { if (WHATSAPP) $$('[data-wa]').forEach(a => { a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(ASK[a.dataset.wa][lang === 'en' ? 1 : 0])}`; a.target = '_blank'; a.rel = 'noopener'; }); });
+if (!WHATSAPP) $$('[data-wa]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault(); toast.textContent = lang === 'en' ? 'Our WhatsApp is coming soon. You will be able to message us from here.' : 'Muy pronto activamos el WhatsApp de Luvo. Podrás escribirnos desde aquí.';
+  toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 4500);
+}));
 
 /* ---------- Portada ---------- */
 const hero = $('#inicio'), stage = $('#stage'), vid = $('#vid'), film = $('#film'), ringO = $('#o'), dot = $('#dot');
 const front = $('#front'), after = $('#after'), shade = $('#shade'), topBar = $('#top');
 let userPaused = reduce;
 const play = () => { if (!userPaused) film.play().catch(() => {}); };
-const setPaused = p => { userPaused = p; p ? film.pause() : play(); dot.classList.toggle('off', p); dot.setAttribute('aria-label', p ? 'Reproducir el video' : 'Pausar el video'); };
+const setPaused = p => { userPaused = p; p ? film.pause() : play(); dot.classList.toggle('off', p); dot.setAttribute('aria-label', t(p ? 'Reproducir el video' : 'Pausar el video')); };
 if (reduce) film.removeAttribute('autoplay');
 setPaused(reduce);
 dot.addEventListener('click', () => setPaused(!userPaused));
+paint(() => setPaused(userPaused));
 addEventListener('pointerdown', () => film.paused && play(), { once: true });
 
 let panelH = 0;
@@ -65,15 +109,17 @@ function drawHero() {
 
 /* ---------- ¿A qué vienes hoy? ---------- */
 const MODES = {
-  lavar: ['Tu semana de ropa en un solo ciclo de 15 kg.', 'Cuatro torres con lavadora abajo y secadora arriba. Pagas en el kiosco y te avisamos cuando termina.', '#maquinas', 'Conocer las máquinas'],
+  lavar: ['Tu semana de ropa en un solo ciclo de 15 kg.', 'Cuatro torres con lavadora abajo y secadora arriba. Pagas en el kiosco, oprimes Start y listo.', '#como', 'Aprender a lavar'],
   trabajar: ['Tu ropa gira y tú avanzas.', 'Puestos con enchufe, Wi-Fi y café a unos pasos de tu torre.', '#espacio', 'Recorrer el espacio'],
   viaje: ['Suelta la maleta y sal a caminar.', '¿Llegaste antes del check-in? Guárdala en un locker y ábrelo con un código.', '#lockers', 'Probar un locker']
 };
 const tabs = $$('.seg button'), modo = $('#modo');
+const showMode = () => { const [a, d, h, l] = MODES[tabs.find(b => b.getAttribute('aria-selected') === 'true').dataset.mode]; $('#modoT').textContent = t(a); $('#modoP').textContent = t(d); const k = $('#modoA'); k.href = h; k.textContent = t(l); };
+paint(showMode); paint(() => fitPanel());
 const pick = b => {
   tabs.forEach(x => { x.setAttribute('aria-selected', x === b); x.tabIndex = x === b ? 0 : -1; });
   modo.setAttribute('aria-labelledby', b.id); modo.style.opacity = 0;
-  setTimeout(() => { const [t, d, h, l] = MODES[b.dataset.mode]; $('#modoT').textContent = t; $('#modoP').textContent = d; const a = $('#modoA'); a.href = h; a.textContent = l; modo.style.opacity = 1; }, 170);
+  setTimeout(() => { showMode(); modo.style.opacity = 1; }, 170);
   const r = b.getBoundingClientRect(); for (let k = 0; k < 8; k++) spawn(r.left + Math.random() * r.width, r.top, 4 + Math.random() * 10);
 };
 tabs.forEach(b => b.addEventListener('click', () => pick(b)));
@@ -90,26 +136,67 @@ const PARTS = [
   ['Lavadora', 69, 69, 'Hasta 15 kg por ciclo. Centrifuga a 750 rpm para que la ropa pase más seca a la secadora.']
 ];
 const pins = $('#pins'), partsEl = $('#parts');
-pins.innerHTML = PARTS.map(([n, x, y], i) => `<button class="pin" data-i="${i}" style="left:${x}%;top:${y}%" aria-label="${n}"></button>`).join('');
-partsEl.innerHTML = PARTS.map(([n, , , d], i) => `<button data-i="${i}"><b>${n}</b><span><i>${d}</i></span></button>`).join('');
-const part = i => $$('button', pins).concat($$('button', partsEl)).forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i));
+let partI = 3;
+const part = i => { partI = i; $$('button', pins).concat($$('button', partsEl)).forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i)); };
 [pins, partsEl].forEach(c => c.addEventListener('click', e => { const b = e.target.closest('button'); b && part(+b.dataset.i); }));
-part(3);
+paint(() => {
+  pins.innerHTML = PARTS.map(([n, x, y], i) => `<button class="pin" data-i="${i}" style="left:${x}%;top:${y}%" aria-label="${t(n)}"></button>`).join('');
+  partsEl.innerHTML = PARTS.map(([n, , , d], i) => `<button data-i="${i}"><b>${t(n)}</b><span><i>${t(d)}</i></span></button>`).join('');
+  part(partI);
+});
+
+/* ---------- Panel: qué botón oprimir ---------- */
+const PROG = [['P1', 'Hot', 'Agua caliente'], ['P2', 'Warm', 'Agua tibia'], ['P3', 'Cold', 'Agua fría'], ['P4', 'Delicate', 'Suave'], ['P5', 'Heavy', 'Mucha suciedad'], ['P6', 'Quick', 'Rápido, poca suciedad']];
+const DRY = [['High', 'Calor alto'], ['Mid', 'Calor medio'], ['Low', 'Calor bajo']];
+const ROPA = [
+  ['Ropa de diario', 1, 1, 'El agua tibia limpia bien el uso normal y cuida las telas. Seca en medio.', 'M8 4L3 7.500l2 4 2-1V20h10v-9.500l2 1 2-4L16 4c-1.500 2.500-6.500 2.500-8 0z'],
+  ['Toallas y blancos', 0, 0, 'El agua caliente ayuda con grasa, sudor y olores en telas resistentes. Seca en alto.', 'M4 5h16M6 5v14h12V5M6 15h12M10 5v0'],
+  ['Colores y jeans', 2, 2, 'El agua fría ayuda a que los colores no destiñan. Seca en bajo para que no encojan.', 'M7 3h10l1.500 18h-5L12 10l-1.500 11h-5zM7 6.500h10'],
+  ['Ropa delicada', 3, 2, 'Movimiento suave para telas finas. Seca en bajo o cuélgalas en casa.', 'M20 4C10 4 5 9 5 19c10 0 15-5 15-15zM5 19c2-5 5-8 9-10'],
+  ['Muy sucia', 4, 0, 'Para barro, ropa de trabajo o deporte. Seca en alto si la etiqueta lo permite.', 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM10 15.500h0M14 13h0M12.500 17.500h0'],
+  ['Poca y con afán', 5, 1, 'Para refrescar poca ropa que no está sucia. Seca en medio.', 'M13 2L5 13.500h6L10 22l8-11.500h-6z']
+];
+let ropa = 0, pw = 1, pd = 1, washing = 0;
+const picks = $('#picks'), keysW = $('#keysW'), keysD = $('#keysD'), run = $('#run');
+function drawPanel() {
+  picks.innerHTML = ROPA.map(([n, , , , d], i) => `<button data-i="${i}" aria-pressed="${i === ropa}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${t(n)}</button>`).join('');
+  keysW.innerHTML = PROG.map(([a, b, c], i) => `<button data-i="${i}" aria-pressed="${i === pw}" aria-label="${a} ${b}, ${t(c)}"><b>${a}</b>${b}</button>`).join('');
+  keysD.innerHTML = DRY.map(([a, b], i) => `<button data-i="${i}" aria-pressed="${i === pd}" aria-label="${a}, ${t(b)}"><b>${a}</b></button>`).join('');
+  $('#lcdW').textContent = washing ? t('Lavando') : PROG[pw][0] + ' ' + PROG[pw][1]; $('#lcdWt').textContent = t(PROG[pw][2]);
+  $('#lcdD').textContent = DRY[pd][0]; $('#lcdDt').textContent = t(DRY[pd][1]);
+  $('#why').textContent = t(ROPA[ropa >= 0 ? ropa : ROPA.findIndex(r => r[1] === pw)][3]);
+  run.classList.toggle('on', !!washing);
+}
+paint(drawPanel);
+const stopWash = () => { clearTimeout(washing); washing = 0; };
+// al volver a pintar los botones se conserva el foco del teclado
+const press = (box, f) => box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stopWash(); f(+b.dataset.i); drawPanel(); box.children[b.dataset.i].focus({ preventScroll: true }); });
+press(picks, i => { ropa = i; [, pw, pd] = ROPA[i]; });
+press(keysW, i => { pw = i; ropa = ROPA.findIndex(r => r[1] === pw && r[2] === pd); });
+press(keysD, i => { pd = i; ropa = ROPA.findIndex(r => r[1] === pw && r[2] === pd); });
+$('#startW').addEventListener('click', () => { stopWash(); washing = setTimeout(() => { washing = 0; drawPanel(); }, 5000); drawPanel(); });
 
 /* ---------- Calculadora de kilos ---------- */
 const ITEMS = [['camisetas', 'Camisetas', .2, 12, 40], ['jeans', 'Jeans', .7, 3, 15], ['toallas', 'Toallas', .6, 3, 15], ['sabanas', 'Juegos de sábanas', 1.3, 1, 6], ['edredon', 'Edredones', 3, 0, 4]];
 const sliders = $('#sliders'), kgEl = $('#kg'), res = $('#res'), w1 = $('#w1'), w2 = $('#w2');
-sliders.innerHTML = ITEMS.map(([id, n, , v, max]) => `<label for="q-${id}">${n}<output id="v-${id}">${v}</output><input type="range" id="q-${id}" min="0" max="${max}" value="${v}"></label>`).join('');
+sliders.innerHTML = ITEMS.map(([id, n, , v, max]) => `<label for="q-${id}"><span data-n="${n}">${n}</span><output id="v-${id}">${v}</output><input type="range" id="q-${id}" min="0" max="${max}" value="${v}"></label>`).join('');
 let kilos = 0, level = 0;
 const calc = () => {
   kilos = 0;
   for (const [id, , w, , max] of ITEMS) { const i = $('#q-' + id), n = +i.value; kilos += n * w; $('#v-' + id).textContent = n; i.style.setProperty('--v', n / max * 100 + '%'); }
-  kgEl.textContent = kilos.toFixed(1).replace('.', ',').replace(',0', '');
+  kgEl.textContent = kilos.toFixed(1).replace('.0', '').replace('.', lang === 'en' ? '.' : ',');
   const c = Math.ceil(kilos / 15 - 1e-9), chico = Math.ceil(kilos / 8 - 1e-9);
-  res.textContent = !c ? 'Agrega algo de ropa para empezar.'
-    : `Te alcanza con ${c} ${c > 1 ? 'ciclos' : 'ciclo'}: ${pesos(c * 40000)} con lavado y secado.` + (chico > c ? ` En una lavadora de 8 kg serían ${chico}.` : '');
+  const en = lang === 'en', plata = pesos(c * 40000);
+  const uso = kilos < 4 ? ['Es poca ropa: puedes juntarla con otra carga.', 'That is a small load: you could combine it with another one.']
+    : kilos <= 12 ? ['Buena carga: la ropa tiene espacio para moverse.', 'Good load: clothes have room to move.']
+    : kilos <= 15 ? ['Va llena, pero cabe. No la aprietes.', 'It is full, but it fits. Do not pack it down.']
+    : [`Es mucho para una torre: repártela en ${c}.`, `Too much for one tower: split it into ${c}.`];
+  res.textContent = !c ? (en ? 'Add some clothes to start.' : 'Agrega algo de ropa para empezar.')
+    : uso[en ? 1 : 0] + (en ? ` ${c} ${c > 1 ? 'loads' : 'load'}, ${plata} with wash and dry.` : ` ${c} ${c > 1 ? 'ciclos' : 'ciclo'}, ${plata} con lavado y secado.`)
+      + (chico > c ? (en ? ` In an 8 kg washer it would take ${chico}.` : ` En una lavadora de 8 kg serían ${chico}.`) : '');
 };
-sliders.addEventListener('input', calc); calc();
+sliders.addEventListener('input', calc);
+paint(() => { $$('span', sliders).forEach(e => { e.textContent = t(e.dataset.n); }); calc(); });
 const wave = (y, a, ph) => { let d = `M50 300V${y}`; for (let x = 50; x <= 300; x += 10) d += `L${x} ${(y + Math.sin(x / 34 + ph) * a).toFixed(1)}`; return d + 'V300Z'; };
 function drawGauge(t) {
   level = reduce ? clamp(kilos / 15) : lerp(level, clamp(kilos / 15), .07);
@@ -117,30 +204,6 @@ function drawGauge(t) {
   w1.setAttribute('d', wave(y, 6, t * 2)); w2.setAttribute('d', wave(y - 7, 8, -t * 1.5 + 2));
 }
 if (reduce) sliders.addEventListener('input', () => drawGauge(0));
-
-/* ---------- Moléculas de jabón ---------- */
-const mol = $('#mol'), fabric = el('g', {}, mol);
-for (let k = 0; k < 4; k++) { let p = `M-10 ${410 + k * 17}`; for (let x = -10; x <= 810; x += 40) p += ` Q${x + 20} ${410 + k * 17 + (k % 2 ? 8 : -8)} ${x + 40} ${410 + k * 17}`; el('path', { class: 'fiber' + (k % 2 ? ' b' : ''), d: p }, fabric); }
-const wline = el('path', { class: 'waterline' }, mol), stain = el('path', { class: 'stain', d: 'M-44 0c0-24 18-40 42-40s46 14 46 38-20 40-46 40-42-14-42-38z' }, mol);
-const mols = [...Array(16)].map((_, i) => {
-  const g = el('g', {}, mol); el('path', { class: 'tail', d: 'M0 0q6-5 12 0t12 0 12 0' }, g); el('circle', { class: 'head', r: 10 }, g);
-  return { g, th: i / 16 * Math.PI * 2, x: 40 + Math.random() * 720, y: 60 + Math.random() * 220, r: Math.random() * 360, w: Math.random() * 6 };
-});
-const caps = $$('#caps li');
-const fitMol = () => mol.setAttribute('viewBox', narrow() ? '150 20 500 460' : '0 0 800 520');
-fitMol(); addEventListener('resize', fitMol);
-function drawMol(p, t) {
-  const a = ease(step(0, .35, p)), b = ease(step(.35, .6, p)), c = ease(step(.62, 1, p));
-  const cx = 400 + Math.sin(c * 3) * 40, cy = lerp(lerp(372, 300, b), 150, c), sc = lerp(1, .82, b), d = 44 * sc + 28 - b * 6;
-  stain.setAttribute('transform', `translate(${cx} ${cy}) scale(${sc})`);
-  for (const m of mols) {
-    const x = lerp(m.x + Math.sin(t + m.w) * 10, cx + Math.cos(m.th) * d, a), y = lerp(m.y + Math.cos(t * .8 + m.w) * 8, cy + Math.sin(m.th) * d, a);
-    m.g.setAttribute('transform', `translate(${x} ${y}) rotate(${lerp(m.r + t * 12 * (1 - a), m.th * 57.3 + 180, a)})`);
-  }
-  wline.setAttribute('d', `M0 40Q200 ${20 + Math.sin(t) * 10} 400 40T800 40`);
-  const i = p < .25 ? 0 : p < .5 ? 1 : p < .72 ? 2 : 3;
-  caps.forEach((li, k) => li.classList.toggle('on', reduce || k === i));
-}
 
 /* ---------- Hojas ---------- */
 const GREEN = ['#3f8f5b', '#5bab72', '#2e6f49', '#7fc08f'];
@@ -169,67 +232,63 @@ const STOPS = [
   ['Los lockers', 100, 58, 2.1, 'Para la ropa lista o la maleta. Se abren con un código.']
 ];
 const stops = $('#stops'), tour = $('#tourImg'), tcap = $('#tourCap');
-stops.innerHTML = STOPS.map(([n], i) => `<button data-i="${i}">${n}</button>`).join('');
+let stop = 0;
 const go = i => {
+  stop = i;
   const [, x, y, z, c] = STOPS[i], q = narrow();
   tour.style.objectPosition = q ? `${x}% 50%` : ''; tour.style.transformOrigin = `${q ? 50 : x}% ${y}%`; tour.style.transform = `scale(${q && z > 1 ? 1.25 : z})`;
-  tcap.textContent = c; $$('button', stops).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  tcap.textContent = t(c); $$('button', stops).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
 };
 stops.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { go(+b.dataset.i); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } });
-go(0);
+paint(() => { stops.innerHTML = STOPS.map(([n], i) => `<button data-i="${i}">${t(n)}</button>`).join(''); go(stop); });
 
 /* ---------- Lockers (demo) ---------- */
 const bank = $('#bank'), ticket = $('#ticket'), busy = new Set([2, 5, 9, 13]);
-let num = 1;
-bank.innerHTML = [0, 1, 2, 3, 4].map(c => c === 2 ? '<div class="col panel"><span class="screen"><img src="img/logo-palabra.png" alt=""></span></div>'
-  : '<div class="col">' + [0, 1, 2, 3].map(() => { const n = num++, b = busy.has(n); return `<button class="door ${b ? 'busy' : ''}" data-n="${n}" aria-label="Locker ${n}, ${b ? 'ocupado' : 'libre'}" ${b ? 'aria-disabled="true"' : ''}><b>${n}</b></button>`; }).join('') + '</div>').join('');
+paint(() => {
+  let num = 1; const en = lang === 'en';
+  bank.innerHTML = [0, 1, 2, 3, 4].map(c => c === 2 ? '<div class="col panel"><span class="screen"><img src="img/logo-palabra.png" alt=""></span></div>'
+    : '<div class="col">' + [0, 1, 2, 3].map(() => { const n = num++, b = busy.has(n); return `<button class="door ${b ? 'busy' : ''}" data-n="${n}" aria-label="Locker ${n}, ${b ? (en ? 'taken' : 'ocupado') : (en ? 'free' : 'libre')}" ${b ? 'aria-disabled="true"' : ''}><b>${n}</b></button>`; }).join('') + '</div>').join('');
+  ticket.textContent = t('Pruébalo: toca un locker turquesa.');
+});
 bank.addEventListener('click', e => {
-  const d = e.target.closest('.door'); if (!d) return;
-  if (d.classList.contains('busy')) { ticket.textContent = `El locker ${d.dataset.n} está ocupado. Prueba uno turquesa.`; return; }
+  const d = e.target.closest('.door'), en = lang === 'en'; if (!d) return;
+  const n = d.dataset.n, big = n % 4 === 0;
+  if (d.classList.contains('busy')) { ticket.textContent = en ? `Locker ${n} is taken. Try a turquoise one.` : `El locker ${n} está ocupado. Prueba uno turquesa.`; return; }
   $$('.open', bank).forEach(x => x !== d && x.classList.remove('open'));
-  ticket.textContent = d.classList.toggle('open') ? `Locker ${d.dataset.n}, ${d.dataset.n % 4 ? 'para ropa' : 'para maleta'}. Código de prueba: ${1000 + Math.floor(Math.random() * 9000)}` : 'Cerrado. Puedes probar otro.';
+  const code = 1000 + Math.floor(Math.random() * 9000);
+  ticket.textContent = !d.classList.toggle('open') ? t('Cerrado. Puedes probar otro.')
+    : en ? `Locker ${n}, for ${big ? 'luggage' : 'clothes'}. Sample code: ${code}` : `Locker ${n}, para ${big ? 'maleta' : 'ropa'}. Código de prueba: ${code}`;
 });
 
-/* ---------- Avisos y lista de espera ---------- */
-const pile = $('#pile');
-const pileIO = new IntersectionObserver(([en]) => { if (en.isIntersecting) { pile.classList.add('show'); pileIO.disconnect(); } }, { threshold: .3 });
-pileIO.observe(pile);
-const form = $('#wait'), msg = $('#msg');
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  const nombre = $('#nombre').value.trim(), correo = $('#correo').value.trim();
-  if (!nombre) { msg.textContent = 'Escribe tu nombre para saludarte.'; $('#nombre').focus(); return; }
-  if (!/^\S+@\S+\.\S+$/.test(correo)) { msg.textContent = 'Revisa el correo: debe verse como nombre@correo.com.'; $('#correo').focus(); return; }
-  msg.textContent = 'Enviando…';
-  try {
-    const r = await fetch('/api/lista-espera', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, correo, interes: $$('input[name=interes]:checked').map(i => i.value) }) });
-    if (!r.ok) throw new Error(r.status);
-    form.reset(); msg.textContent = `Listo, ${nombre}. Te avisaremos cuando abramos.`;
-    for (let k = 0; k < 24; k++) spawn(Math.random() * innerWidth, innerHeight * .7 + Math.random() * 100, 5 + Math.random() * 20);
-  } catch { msg.textContent = 'En esta vista previa el formulario aún no guarda datos.'; }
-});
+/* ---------- Horario ---------- */
+const openNow = $('#openNow'), nowDot = $('#nowDot');
+$('.day').style.setProperty('--a', HORARIO[0] / 24 * 100 + '%'); $('.day').style.setProperty('--b', (HORARIO[1] - HORARIO[0]) / 24 * 100 + '%');
+const clock = () => {
+  const [h, m] = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Bogota' }).format(new Date()).split(':').map(Number);
+  const on = h >= HORARIO[0] && h < HORARIO[1], en = lang === 'en', hora = `${h % 12 || 12}:${String(m).padStart(2, '0')} ${en ? (h < 12 ? 'a.m.' : 'p.m.') : (h < 12 ? 'a. m.' : 'p. m.')}`;
+  nowDot.style.left = (h + m / 60) / 24 * 100 + '%';
+  openNow.textContent = en ? `It is ${hora} in Bogotá. Once we open, we would be ${on ? 'open' : 'closed'} now.` : `En Bogotá son las ${hora}. Cuando abramos, a esta hora estaría ${on ? 'abierto' : 'cerrado'}.`;
+};
+paint(clock); setInterval(clock, 30000);
 
-/* ---------- Burbujas ---------- */
-const cv = $('#foam'), c2 = cv.getContext('2d');
-let W = 0, H = 0, bubbles = [], pops = [], foam = 0;
-const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c2.setTransform(d, 0, 0, d, 0, 0); };
-size(); addEventListener('resize', size);
-function spawn(x, y, r) { if (!reduce && bubbles.length < (narrow() ? 4 : 14)) bubbles.push({ x, y, r, v: .5 + Math.random() * 1.1, ph: Math.random() * 6, a: 1 }); }
+/* ---------- Burbujas: elementos livianos que solo se desplazan ---------- */
+const foamBox = $('#foam');
+let bubbles = [], foam = 0;
+function spawn(x, y, r) {
+  if (reduce || bubbles.length >= (narrow() ? 4 : 12)) return;
+  const e = document.createElement('i'); e.style.width = e.style.height = r * 2 + 'px'; foamBox.append(e);
+  bubbles.push({ e, x, y, r, v: .5 + Math.random() * 1.1, ph: Math.random() * 6, a: 1 });
+}
 function drawFoam() {
-  c2.clearRect(0, 0, W, H);
-  if (Math.random() < foam) spawn(Math.random() * W, H + 30, narrow() ? 4 + Math.random() * 9 : 6 + Math.random() * 20);
+  if (Math.random() < foam) spawn(Math.random() * innerWidth, innerHeight + 30, narrow() ? 4 + Math.random() * 9 : 6 + Math.random() * 20);
   bubbles = bubbles.filter(b => {
     if (!foam) b.a -= .03; b.y -= b.v; b.x += Math.sin(b.y / 40 + b.ph) * .5;
-    if (b.a <= 0 || b.y < -40) return false;
-    c2.globalAlpha = b.a;
-    c2.beginPath(); c2.arc(b.x, b.y, b.r, 0, 7); c2.fillStyle = 'rgba(255,255,255,.18)'; c2.fill();
-    c2.lineWidth = Math.max(1.2, b.r * .08); c2.strokeStyle = 'rgba(5,165,170,.55)'; c2.stroke();
-    c2.beginPath(); c2.arc(b.x, b.y, b.r * .72, 3.5, 4.5); c2.strokeStyle = 'rgba(255,255,255,.95)'; c2.stroke();
-    c2.globalAlpha = 1; return true;
+    if (b.a <= 0 || b.y < -40) { b.e.remove(); return false; }
+    b.e.style.transform = `translate(${b.x - b.r}px,${b.y - b.r}px)`; if (b.a < 1) b.e.style.opacity = b.a;
+    return true;
   });
-  pops = pops.filter(p => { p.l -= .06; c2.fillStyle = `rgba(5,165,170,${Math.max(0, p.l)})`; for (let k = 0; k < 8; k++) { const a = k * .785, q = p.r * (1.4 - p.l * .6); c2.beginPath(); c2.arc(p.x + Math.cos(a) * q, p.y + Math.sin(a) * q, 1.8, 0, 7); c2.fill(); } return p.l > 0; });
 }
-addEventListener('pointerdown', e => { const i = bubbles.findIndex(b => Math.hypot(b.x - e.clientX, b.y - e.clientY) < b.r + 6); if (i > -1) pops.push({ ...bubbles.splice(i, 1)[0], l: 1 }); });
+addEventListener('pointerdown', e => { const i = bubbles.findIndex(b => Math.hypot(b.x - e.clientX, b.y - e.clientY) < b.r + 6); if (i > -1) { const { e: d } = bubbles.splice(i, 1)[0]; d.classList.add('pop'); setTimeout(() => d.remove(), 400); } });
 
 /* ---------- Navegación y bucle ---------- */
 const sections = $$('main section'), links = $$('.top nav a, .tabs a'), prog = $('#prog');
@@ -248,12 +307,12 @@ function nav() {
     ls.forEach(a => { a.classList.toggle('on', a === seen); a === seen ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
   }
 }
-const steps = $('#como'), rail = $('#rail'), sbar = $('#stepsBar'), quince = $('#quince'), kin = $('#kin'), espuma = $('#espuma');
+const steps = $('#como'), rail = $('#rail'), sbar = $('#stepsBar'), quince = $('#quince'), kin = $('#kin');
 rail.addEventListener('scroll', () => { sbar.style.transform = `scaleX(${clamp((rail.scrollLeft + rail.clientWidth) / rail.scrollWidth)})`; }, { passive: true });
-let t = 0, last = 0, heroOn = true;
+let time = 0, last = 0, heroOn = true;
 function loop(now) {
   if (document.hidden) return;
-  t += Math.min(.05, (now - last) / 1000 || 0); last = now;
+  time += Math.min(.05, (now - last) / 1000 || 0); last = now;
   nav();
   const on = visible(hero);
   if (on) drawHero();
@@ -262,13 +321,13 @@ function loop(now) {
     if (narrow()) { rail.style.transform = ''; if (!rail.scrollLeft) sbar.style.transform = `scaleX(${rail.clientWidth / rail.scrollWidth})`; }
     else { const p = progress(steps); rail.style.transform = `translateX(${-p * Math.max(0, rail.scrollWidth - innerWidth)}px)`; sbar.style.transform = `scaleX(${p})`; }
   }
-  if (visible(quince)) { drawGauge(t); kin.style.transform = `translateX(${(quince.getBoundingClientRect().top / innerHeight - 1) * 14}%)`; }
-  if (visible(espuma)) drawMol(progress(espuma), t);
+  if (visible(quince)) { drawGauge(time); kin.style.transform = `translateX(${(quince.getBoundingClientRect().top / innerHeight - 1) * 14}%)`; }
   drawFoam();
   requestAnimationFrame(loop);
 }
+setLang(lang);
 if (reduce) {
-  drawHero(); drawGauge(0); drawMol(.5, 0); pile.classList.add('show'); nav();
+  drawHero(); drawGauge(0); nav();
   addEventListener('scroll', nav, { passive: true });
   addEventListener('resize', drawHero);
 } else {

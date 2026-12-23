@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luvo: lavandería en Chapinero</title>
-<meta name="claude:search" content="Propuesta de sitio web para Luvo, una lavandería autoservicio con coworking y lockers en Chapinero. Abre con un video del local a pantalla completa que, al bajar, se cierra dentro de la O del logo como la puerta de una lavadora. Incluye pasos, ficha interactiva de la máquina, calculadora de kilos, recorrido por el local, lockers de prueba, precios y lista de espera. Fondo blanco, turquesa, gris oscuro y hojas verdes.">
-<meta name="description" content="Luvo: lavandería autoservicio de 15 kg, coworking y lockers en Chapinero, Bogotá. Muy pronto.">
+<meta name="claude:search" content="Sitio de Luvo, una lavandería autoservicio con coworking y lockers en Chapinero, en español e inglés. Enseña a lavar y secar sin ayuda: guía paso a paso, simulador del panel de la máquina, calculadora de kilos y una animación interactiva de cómo el jabón saca una mancha de la tela. Abre con un video que se cierra dentro de la O del logo. Fondo blanco, turquesa, gris oscuro y hojas verdes.">
+<meta name="description" content="Aprende a lavar y secar con Luvo: lavandería autoservicio de 15 kg, coworking y lockers en Chapinero, Bogotá.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/simbolo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,17 +19,18 @@
 <header class="top over" id="top">
   <a class="logo" href="#inicio" aria-label="Luvo, inicio"><img src="img/logo-palabra.png" width="610" height="185" alt="Luvo"></a>
   <nav aria-label="Secciones">
-    <a href="#como">Cómo funciona</a>
-    <a href="#maquinas">Máquinas</a>
+    <a href="#como">Cómo lavar</a>
+    <a href="#quince">Cuánta ropa</a>
+    <a href="#jabon">El jabón</a>
     <a href="#espacio">El espacio</a>
-    <a href="#lockers">Lockers</a>
     <a href="#precios">Precios</a>
   </nav>
-  <a class="btn small" href="#lista">Avísenme</a>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button id="l-es" lang="es" aria-pressed="true" aria-label="Español">ES</button><button id="l-en" lang="en" aria-pressed="false" aria-label="English">EN</button></div>
+  <a class="btn small wa" href="#contacto" data-wa="duda"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp</span></a>
   <i class="prog" id="prog"></i>
 </header>
 
-<canvas id="foam" aria-hidden="true"></canvas>
+<div id="foam" aria-hidden="true"></div>
 
 <main>
   <!-- PORTADA: el video se cierra dentro de la O del logo -->
@@ -47,7 +48,7 @@
       <div class="front" id="front">
         <h1>Lava, trabaja, sigue.</h1>
         <p>Lavandería autoservicio con coworking y lockers. Muy pronto en Chapinero, Bogotá.</p>
-        <div class="ctas"><a class="btn" href="#lista">Unirme a la lista de espera</a><a class="btn glass" href="#como">Ver cómo funciona</a></div>
+        <div class="ctas"><a class="btn" href="#como">Cómo lavar con Luvo</a><a class="btn glass" href="#quince">¿Cuánta ropa cabe?</a></div>
       </div>
       <div class="after" id="after">
         <h2>¿A qué vienes hoy?</h2>
@@ -56,10 +57,10 @@
           <button role="tab" id="m-trabajar" aria-selected="false" aria-controls="modo" data-mode="trabajar" tabindex="-1"><svg viewBox="0 0 24 24"><use href="#i-laptop"/></svg>Trabajar</button>
           <button role="tab" id="m-viaje" aria-selected="false" aria-controls="modo" data-mode="viaje" tabindex="-1"><svg viewBox="0 0 24 24"><use href="#i-maleta"/></svg>Guardar</button>
         </div>
-        <div id="modo" role="tabpanel" aria-labelledby="m-lavar">
+        <div id="modo" data-dyn role="tabpanel" aria-labelledby="m-lavar">
           <p class="big" id="modoT">Tu semana de ropa en un solo ciclo de 15 kg.</p>
-          <p id="modoP">Cuatro torres con lavadora abajo y secadora arriba. Pagas en el kiosco y te avisamos cuando termina.</p>
-          <a class="go" id="modoA" href="#maquinas">Conocer las máquinas</a>
+          <p id="modoP">Cuatro torres con lavadora abajo y secadora arriba. Pagas en el kiosco, oprimes Start y listo.</p>
+          <a class="go" id="modoA" href="#como">Aprender a lavar</a>
         </div>
       </div>
     </div>
@@ -70,43 +71,46 @@
     <div><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M24 12v13h9"/></svg><h3>Rápido</h3><p>Lavas y secas en la misma torre.</p></div>
     <div><svg viewBox="0 0 48 48"><path d="M20 29V13a3.500 3.500 0 0 1 7 0v11l9 2.500c2 .6 3 2 2.700 4L37 41H22l-8-11c-1.500-2.500 1.500-5 4-3z"/><path d="M14 17a10 10 0 1 1 19 0"/></svg><h3>Fácil</h3><p>Un kiosco te guía paso a paso.</p></div>
     <div><svg viewBox="0 0 48 48"><rect x="10" y="21" width="28" height="21" rx="4"/><path d="M16 21v-6a8 8 0 0 1 16 0v6M24 29v5"/></svg><h3>Seguro</h3><p>Segundo nivel, con cámaras.</p></div>
-    <div><svg viewBox="0 0 48 48"><path d="M42 24a18 18 0 1 1-5-12.500M38 4v8h-8"/><text x="24" y="29" text-anchor="middle">24/7</text></svg><h3>Autogestión</h3><p>Vienes a la hora que te sirve.</p></div>
+    <div><svg viewBox="0 0 48 48"><path d="M42 24a18 18 0 1 1-5-12.500M38 4v8h-8M16 25l6 6 11-12"/></svg><h3>Autogestión</h3><p>De 6 a. m. a 9 p. m. Horario tentativo.</p></div>
   </section>
 
-  <!-- CÓMO FUNCIONA -->
+  <!-- GUÍA: CÓMO LAVAR -->
   <section id="como" class="steps" data-foam=".02">
     <div class="stick">
-      <div class="head"><h2>Cinco pasos, cero filas</h2><p>Todo es autoservicio. Tú marcas el ritmo.</p></div>
-      <div class="rail" id="rail" tabindex="0" aria-label="Pasos para usar Luvo">
-        <article><div class="ill i-pay"><span class="kiosk"><i></i></span><span class="card"></span></div><h3><b>1</b>Paga en el kiosco</h3><p>Con tarjeta, QR o efectivo. Eliges la torre, el ciclo y si quieres un locker.</p></article>
-        <article><div class="ill i-load"><span class="porthole"></span><span class="sock"></span></div><h3><b>2</b>Carga tu torre</h3><p>Hasta 15 kg por ciclo. La máquina dosifica el jabón y el suavizante.</p></article>
-        <article><div class="ill i-work"><span class="laptop"></span><span class="cup"></span></div><h3><b>3</b>Aprovecha la espera</h3><p>Wi-Fi, enchufes y café mientras tu ropa gira.</p></article>
-        <article><div class="ill i-ping"><span class="phone"><i></i></span></div><h3><b>4</b>Te avisamos</h3><p>Un mensaje cuando termina el lavado y otro cuando termina el secado.</p></article>
-        <article><div class="ill i-lock"><span class="lk"></span><span class="lk op"></span></div><h3><b>5</b>Llévatela o guárdala</h3><p>¿No alcanzas a pasar por casa? Déjala en un locker y recógela después.</p></article>
+      <div class="head"><h2>Cómo lavar con Luvo</h2><p>Siete pasos, de la canasta a la ropa doblada. No necesitas reservar: todo pasa en el local.</p></div>
+      <div class="rail" id="rail" tabindex="0" aria-label="Pasos para lavar y secar">
+        <article><svg class="ill" viewBox="0 0 400 240" aria-hidden="true"><path d="M58 112c8-34 34-40 52-22 16-26 48-18 54 22z" fill="#383633"/><path d="M42 112h136l-14 92a12 12 0 0 1-12 10H68a12 12 0 0 1-12-10z" fill="#fff"/><path d="M80 134v58M110 134v58M140 134v58" stroke="#05a5aa" stroke-width="8" stroke-linecap="round"/><path d="M238 112c4-38 32-42 50-20 18-24 48-16 54 20z" fill="#fff" class="bob"/><path d="M222 112h136l-14 92a12 12 0 0 1-12 10h-84a12 12 0 0 1-12-10z" fill="#383633"/><path d="M260 134v58M290 134v58M320 134v58" stroke="#05a5aa" stroke-width="8" stroke-linecap="round"/></svg><h3><b>1</b>Prepara tu ropa</h3><p>Separa clara y oscura, vacía los bolsillos, sube las cremalleras y mira las etiquetas.</p></article>
+        <article><svg class="ill" viewBox="0 0 400 240" aria-hidden="true"><circle cx="248" cy="120" r="82" fill="none" stroke="#fff" stroke-width="26"/><circle cx="248" cy="120" r="68" fill="#05a5aa"/><path d="M196 138q26-14 52 0t52 0v10a62 62 0 0 1-104 0z" fill="#fff" opacity=".35"/><path d="M322 106h34a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10h-34z" fill="#fff"/><path class="toss" d="M44 88l26-16c6 9 20 9 26 0l26 16-13 22-11-6v52H68v-52l-11 6z" fill="#fff"/></svg><h3><b>2</b>Carga y cierra</h3><p>Mete la ropa suelta, sin apretarla, y deja un espacio de una mano arriba. Cierra bien la puerta.</p></article>
+        <article><svg class="ill" viewBox="0 0 400 240" aria-hidden="true"><rect x="60" y="34" width="280" height="172" rx="18" fill="#383633"/><rect x="80" y="54" width="96" height="60" rx="8" fill="#fff"/><path d="M96 86q12-10 24 0t24 0 16 0" fill="none" stroke="#05a5aa" stroke-width="6" stroke-linecap="round"/><g fill="#fff"><rect x="196" y="54" width="36" height="58" rx="8" class="key k1"/><rect x="242" y="54" width="36" height="58" rx="8" class="key k2"/><rect x="288" y="54" width="36" height="58" rx="8" class="key k3"/><rect x="196" y="124" width="36" height="58" rx="8" class="key k4"/><rect x="242" y="124" width="36" height="58" rx="8" class="key k5"/><rect x="288" y="124" width="36" height="58" rx="8" class="key k6"/></g><rect x="80" y="134" width="96" height="12" rx="6" fill="#fff" opacity=".35"/><rect x="80" y="156" width="62" height="12" rx="6" fill="#fff" opacity=".35"/></svg><h3><b>3</b>Elige el programa</h3><p>Del P1 al P6, según tu ropa. El jabón y el suavizante los pone la máquina.</p></article>
+        <article><svg class="ill" viewBox="0 0 400 240" aria-hidden="true"><path d="M120 240V56a22 22 0 0 1 22-22h88a22 22 0 0 1 22 22v184z" fill="#fff"/><rect x="138" y="54" width="96" height="84" rx="10" fill="#05a5aa"/><path d="M156 96q10-9 20 0t20 0 20 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="138" y="156" width="96" height="14" rx="7" fill="#383633"/><g class="tap"><rect x="262" y="104" width="94" height="60" rx="10" fill="#fff"/><rect x="262" y="118" width="94" height="14" fill="#05a5aa"/></g></svg><h3><b>4</b>Paga en el kiosco</h3><p>Con tarjeta, QR o efectivo. Escoges el número de tu torre y queda activada.</p></article>
+        <article><svg class="ill" viewBox="0 0 400 240" aria-hidden="true"><circle cx="200" cy="120" r="82" fill="#fff" class="ping"/><circle cx="200" cy="120" r="78" fill="#fff"/><circle cx="200" cy="120" r="60" fill="#0b8f6a"/><path d="M200 86v32M178 98a32 32 0 1 0 44 0" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg><h3><b>5</b>Oprime Start</h3><p>Es el botón verde de la derecha. La puerta queda cerrada hasta que termine el lavado.</p></article>
+        <article><svg class="ill" viewBox="0 0 400 240" aria-hidden="true"><circle cx="200" cy="120" r="84" fill="none" stroke="#fff" stroke-width="26"/><g fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" class="heat"><path d="M172 152c-14-18 14-34 0-60"/><path d="M200 152c-14-18 14-34 0-60"/><path d="M228 152c-14-18 14-34 0-60"/></g></svg><h3><b>6</b>Pasa a la secadora</h3><p>Está arriba, en la misma torre. Elige High, Mid o Low y oprime Start. Si una mancha no salió, no la seques: el calor la fija.</p></article>
+        <article><svg class="ill" viewBox="0 0 400 240" aria-hidden="true"><g class="bob"><rect x="116" y="66" width="168" height="38" rx="19" fill="#383633"/><path d="M150 85h84" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g><rect x="104" y="112" width="192" height="40" rx="20" fill="#fff"/><path d="M140 132h100" stroke="#05a5aa" stroke-width="6" stroke-linecap="round"/><rect x="92" y="160" width="216" height="44" rx="22" fill="#cdeeef"/><path d="M130 182h118" stroke="#05a5aa" stroke-width="6" stroke-linecap="round"/></svg><h3><b>7</b>Dobla y sigue</h3><p>Sácala apenas termine para que no se arrugue. Deja la torre vacía y lista para el siguiente.</p></article>
       </div>
       <div class="bar" aria-hidden="true"><i id="stepsBar"></i></div>
     </div>
   </section>
 
-  <!-- MÁQUINAS -->
-  <section id="maquinas" class="band" data-foam=".02">
-    <svg class="plant p1" data-plant="7" aria-hidden="true"></svg>
-    <div class="in two">
-      <figure class="tower">
-        <img src="img/torre.jpg" width="629" height="1100" alt="Torre Flying Fish con secadora arriba, panel de control en el medio y lavadora abajo">
-        <div id="pins"></div>
-      </figure>
-      <div>
-        <h2>Una torre, todo el ciclo</h2>
-        <p class="lede">Cuatro torres industriales Flying Fish SWD-15. Toca los puntos para conocer cada parte.</p>
-        <div class="parts" id="parts"></div>
-        <dl class="facts">
-          <div><dt>15 kg</dt><dd>por ciclo</dd></div>
-          <div><dt>4</dt><dd>torres</dd></div>
-          <div><dt>750</dt><dd>rpm al centrifugar</dd></div>
-        </dl>
-        <p class="note">Foto de referencia del fabricante. En Luvo no usas monedas en la máquina: pagas en el kiosco.</p>
+  <!-- PROGRAMAS: simulador del panel -->
+  <section id="programas" class="band" data-foam=".02">
+    <div class="in">
+      <div class="head2"><h2>¿Qué botón oprimo?</h2><p class="lede">El panel está en inglés. Dinos qué vas a lavar y te mostramos los botones, o tócalos directamente.</p></div>
+      <div class="picks" id="picks" data-dyn role="group" aria-label="Tipo de ropa"></div>
+      <div class="panel" id="panel">
+        <div class="unit">
+          <h3>Lavadora</h3>
+          <div class="lcd" aria-live="polite"><b id="lcdW" data-dyn></b><span id="lcdWt" data-dyn></span><i id="run"></i></div>
+          <div class="keys" id="keysW" data-dyn></div>
+          <button class="start" id="startW"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v7M7.500 6.500a7.500 7.500 0 1 0 9 0"/></svg>Start</button>
+        </div>
+        <div class="unit">
+          <h3>Secadora</h3>
+          <div class="lcd"><b id="lcdD" data-dyn></b><span id="lcdDt" data-dyn></span></div>
+          <div class="keys three" id="keysD" data-dyn></div>
+        </div>
+        <p class="why" id="why" data-dyn aria-live="polite"></p>
       </div>
+      <p class="note">Recomendaciones generales según el panel de la SWD-15. La etiqueta de cada prenda siempre manda.</p>
     </div>
   </section>
 
@@ -116,8 +120,8 @@
     <div class="in two">
       <div>
         <h2>¿Cuánta ropa traes?</h2>
-        <p>Mueve los controles y mira cuánto llenas el tambor.</p>
-        <div class="sliders" id="sliders"></div>
+        <p>Mueve los controles y mira cuánto llenas el tambor. Con espacio para moverse, la ropa queda más limpia.</p>
+        <div class="sliders" id="sliders" data-dyn></div>
       </div>
       <div class="gauge">
         <svg viewBox="0 0 346 346" role="img" aria-labelledby="kg kgu"><defs><clipPath id="gc"><circle cx="173" cy="173" r="112"/></clipPath></defs>
@@ -125,25 +129,48 @@
           <g clip-path="url(#gc)"><path id="w2" class="w2"/><path id="w1" class="w1"/></g>
           <path d="M182.800 312.700A140 140 0 1 0 92.700 287.700" fill="none" stroke="#383633" stroke-width="54" stroke-linecap="round"/>
         </svg>
-        <p class="kg"><b id="kg">0</b><span id="kgu">kg de 15</span></p>
-        <p class="res" id="res" aria-live="polite"></p>
+        <p class="kg"><b id="kg" data-dyn>0</b><span id="kgu">kg de 15</span></p>
+        <p class="res" id="res" data-dyn aria-live="polite"></p>
         <p class="note">Pesos aproximados de ropa seca.</p>
       </div>
     </div>
   </section>
 
-  <!-- ESPUMA -->
-  <section id="espuma" class="mol" data-foam="0">
-    <div class="stick">
-      <svg id="mol" viewBox="0 0 800 520" role="img" aria-label="Moléculas de jabón rodean una mancha de grasa y la separan de la tela"></svg>
+  <!-- JABÓN -->
+  <section id="jabon" class="band soap" data-foam="0">
+    <div class="in">
+      <div class="head2"><h2>Así sale la mancha</h2><p class="lede">Escoge una y mira la tela de cerca. También puedes frotarla con el dedo.</p></div>
+      <div class="picks" id="stains" data-dyn role="group" aria-label="Tipo de mancha"></div>
+      <div class="scene" id="scene">
+        <canvas id="cloth" aria-hidden="true"></canvas><canvas id="spill" aria-hidden="true"></canvas>
+        <canvas id="fiber" role="img" aria-label="La tela de cerca: el jabón llega a la mancha, la espuma la suelta y el agua se la lleva"></canvas>
+        <div class="shirt"><svg viewBox="0 0 200 190" aria-hidden="true"><path d="M62 14L14 44l20 42 20-9v98a8 8 0 0 0 8 8h76a8 8 0 0 0 8-8V77l20 9 20-42-48-30c-10 20-66 20-76 0z" fill="#fff" stroke="#c4dcdd" stroke-width="3" stroke-linejoin="round"/><path d="M62 14c10 20 66 20 76 0l-9-6c-8 14-50 14-58 0z" fill="#d9ecec"/><path d="M54 77c6 30 4 66 2 96M146 77c-5 24-3 50-2 70" fill="none" stroke="#d9ecec" stroke-width="4" stroke-linecap="round"/><path id="spot" d="M88 78c12-10 32-6 38 6 7 14-2 28-18 30-6 10-22 6-22-6-14-6-12-22 2-30z"/></svg><span id="shirtT" data-dyn></span></div>
+        <span class="rub" id="rub">Frota la mancha</span>
+      </div>
+      <div class="story" id="story" data-dyn></div>
+      <p class="now" id="now" data-dyn aria-live="polite"></p>
+      <p class="tip" id="tip" data-dyn></p>
+    </div>
+  </section>
+
+  <!-- MÁQUINAS -->
+  <section id="maquinas" class="band" data-foam=".02">
+    <svg class="plant p1" data-plant="7" aria-hidden="true"></svg>
+    <div class="in two">
+      <figure class="tower">
+        <img src="img/torre.jpg" width="629" height="1100" alt="Torre Flying Fish con secadora arriba, panel de control en el medio y lavadora abajo">
+        <div id="pins" data-dyn></div>
+      </figure>
       <div>
-        <h2>Así limpia el jabón</h2>
-        <ol class="caps" id="caps">
-          <li><b>Dos caras.</b> Cada molécula tiene una cabeza que busca el agua y una cola que busca la grasa.</li>
-          <li><b>Se clavan.</b> Las colas se hunden en la mancha y las cabezas quedan mirando al agua.</li>
-          <li><b>La encierran.</b> Juntas forman una micela, una esfera diminuta con la suciedad adentro.</li>
-          <li><b>El agua se la lleva.</b> El tambor gira, el enjuague arrastra la micela y la tela queda limpia.</li>
-        </ol>
+        <h2>Una torre, todo el ciclo</h2>
+        <p class="lede">Cuatro torres industriales Flying Fish SWD-15. Toca los puntos para conocer cada parte.</p>
+        <div class="parts" id="parts" data-dyn></div>
+        <dl class="facts">
+          <div><dt>15 kg</dt><dd>por ciclo</dd></div>
+          <div><dt>4</dt><dd>torres</dd></div>
+          <div><dt>750</dt><dd>rpm al centrifugar</dd></div>
+        </dl>
+        <p class="note">Foto de referencia del fabricante. En Luvo no usas monedas en la máquina: pagas en el kiosco.</p>
       </div>
     </div>
   </section>
@@ -156,10 +183,10 @@
         <div class="frame"><img src="img/render.jpg" width="1600" height="910" alt="Render del local de Luvo: sala con plantas, cuatro torres, kiosco de pago y lockers" id="tourImg"></div>
         <svg class="plant p2" data-plant="9" aria-hidden="true"></svg>
         <svg class="plant p3" data-plant="6" aria-hidden="true"></svg>
-        <div class="stops" id="stops" role="group" aria-label="Recorrer el local"></div>
-        <p class="cap" id="tourCap" aria-live="polite"></p>
+        <div class="stops" id="stops" data-dyn role="group" aria-label="Recorrer el local"></div>
+        <p class="cap" id="tourCap" data-dyn aria-live="polite"></p>
       </div>
-      <ul class="chips"><li>Wi-Fi</li><li>Puestos con enchufe</li><li>Café</li><li>Cámaras</li><li>Lockers</li><li>Autogestión 24/7</li></ul>
+      <ul class="chips"><li>Wi-Fi</li><li>Puestos con enchufe</li><li>Café</li><li>Cámaras</li><li>Lockers</li><li>Autogestión</li></ul>
     </div>
   </section>
 
@@ -169,10 +196,10 @@
       <div>
         <h2>Suelta la maleta y sal a caminar</h2>
         <p class="lede">Guarda la ropa limpia cuando tienes que salir, o la maleta si llegas antes del check-in.</p>
-        <ol class="uses"><li>Reservas en el kiosco.</li><li>Recibes un código.</li><li>Abres tu puerta y listo.</li></ol>
-        <p class="ticket" id="ticket" aria-live="polite">Pruébalo: toca un locker turquesa.</p>
+        <ol class="uses"><li>Eliges tu locker en el kiosco.</li><li>Recibes un código.</li><li>Abres tu puerta y listo.</li></ol>
+        <p class="ticket" id="ticket" data-dyn aria-live="polite"></p>
       </div>
-      <div class="bank" id="bank" role="group" aria-label="Lockers de ejemplo"></div>
+      <div class="bank" id="bank" data-dyn role="group" aria-label="Lockers de ejemplo"></div>
     </div>
   </section>
 
@@ -181,7 +208,7 @@
     <div class="in">
       <h2>Precios claros, por ciclo</h2>
       <div class="prices">
-        <article class="hot"><div><h3>Lavado y secado</h3><p>Hasta 15 kg, con jabón y suavizante. Mientras esperas, el coworking está incluido.</p></div><p class="p">$40.000</p><a class="btn white" href="#lista">Avísenme cuando abran</a></article>
+        <article class="hot"><div><h3>Lavado y secado</h3><p>Hasta 15 kg, con jabón y suavizante. Mientras esperas, el coworking está incluido.</p></div><p class="p">$40.000</p><a class="btn white" href="#como">Ver cómo se usa</a></article>
         <article><h3>Solo lavado</h3><p class="p">$22.000</p><p>15 kg, jabón y suavizante incluidos</p></article>
         <article><h3>Solo secado</h3><p class="p">$20.000</p><p>15 kg, secadora a gas</p></article>
         <article><h3>Locker</h3><p class="p">$5.000</p><p>Hasta 3 horas, o $12.000 el día</p></article>
@@ -192,49 +219,48 @@
     </div>
   </section>
 
-  <!-- LISTA DE ESPERA -->
-  <section id="lista" class="band teal" data-foam=".06">
+  <!-- CONTACTO -->
+  <section id="contacto" class="band teal" data-foam=".06">
     <svg class="plant p4" data-plant="10" aria-hidden="true"></svg>
     <div class="in two">
       <div>
-        <h2>Tu ropa está lista. Bueno, casi.</h2>
-        <p class="lede">Abrimos muy pronto en Chapinero. Déjanos tu correo y te avisamos primero.</p>
-        <div class="pile" id="pile">
-          <div class="ntf"><b>Luvo</b>Torre 2: tu lavado terminó.</div>
-          <div class="ntf"><b>Luvo</b>Secado: faltan 5 minutos.</div>
-          <div class="ntf"><b>Luvo</b>Tu ropa está lista. ¡Buen día!</div>
-          <small>Ejemplos de los avisos que recibirás</small>
+        <h2>¿Te quedó una duda?</h2>
+        <p class="lede">Escríbenos por WhatsApp antes de venir o cuando estés frente a la máquina.</p>
+        <div class="asks">
+          <a href="#contacto" data-wa="programa"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>No sé qué programa usar</span></a>
+          <a href="#contacto" data-wa="maquina"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>Necesito ayuda con la máquina</span></a>
+          <a href="#contacto" data-wa="precio"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>Quiero saber de precios y lockers</span></a>
         </div>
+        <a class="btn dark" href="#contacto" data-wa="duda"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>Escríbenos por WhatsApp</span></a>
       </div>
-      <form id="wait" novalidate>
-        <label for="nombre">Nombre</label>
-        <input id="nombre" name="nombre" autocomplete="given-name" required>
-        <label for="correo">Correo</label>
-        <input id="correo" name="correo" type="email" autocomplete="email" required>
-        <fieldset>
-          <legend>Me interesa</legend>
-          <label><input type="checkbox" id="i-lavar-c" name="interes" value="lavar" checked><span>Lavar</span></label>
-          <label><input type="checkbox" id="i-trabajar-c" name="interes" value="trabajar"><span>Trabajar</span></label>
-          <label><input type="checkbox" id="i-lockers-c" name="interes" value="lockers"><span>Lockers</span></label>
-        </fieldset>
-        <button class="btn" type="submit">Avísenme</button>
-        <p class="msg" id="msg" aria-live="polite"></p>
-      </form>
+      <div class="hours">
+        <h3>Horario tentativo</h3>
+        <p class="clock"><b>6:00</b><span>a. m.</span><i></i><b>9:00</b><span>p. m.</span></p>
+        <div class="day" aria-hidden="true"><i></i><em id="nowDot"></em></div>
+        <p class="day-l" aria-hidden="true"><span>12 a. m.</span><span>12 p. m.</span><span>12 a. m.</span></p>
+        <p id="openNow" data-dyn></p>
+        <hr>
+        <h3>Llegas y lavas</h3>
+        <p>No hay reservas ni pagos por internet. Todo se hace en el local: eliges tu torre, pagas en el kiosco y empiezas.</p>
+        <p class="where">Chapinero, Bogotá. Segundo nivel. Muy pronto.</p>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
   <img src="img/logo-luvo.png" width="630" height="385" alt="Luvo, lavandería autoservicio">
-  <p>Lavandería autoservicio, coworking y lockers<br>Chapinero, Bogotá. Muy pronto.</p>
+  <p>Lavandería autoservicio, coworking y lockers<br>Chapinero, Bogotá</p>
+  <p class="by">Creado por SBS</p>
 </footer>
+<div class="toast" id="toast" role="status" data-dyn></div>
 
 <nav class="tabs" id="tabs" aria-label="Navegación rápida">
   <a href="#inicio"><svg viewBox="0 0 24 24"><use href="#i-casa"/></svg>Inicio</a>
-  <a href="#maquinas"><svg viewBox="0 0 24 24"><use href="#i-lavar"/></svg>Máquinas</a>
-  <a href="#espacio"><svg viewBox="0 0 24 24"><use href="#i-laptop"/></svg>Espacio</a>
+  <a href="#como"><svg viewBox="0 0 24 24"><use href="#i-lavar"/></svg>Cómo lavar</a>
+  <a href="#quince"><svg viewBox="0 0 24 24"><use href="#i-kilos"/></svg>Kilos</a>
   <a href="#precios"><svg viewBox="0 0 24 24"><use href="#i-precio"/></svg>Precios</a>
-  <a href="#lista"><svg viewBox="0 0 24 24"><use href="#i-campana"/></svg>Avísenme</a>
+  <a href="#contacto"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg>WhatsApp</a>
 </nav>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -243,10 +269,13 @@
   <symbol id="i-maleta" viewBox="0 0 24 24"><rect x="6" y="8" width="12" height="12" rx="2.500"/><path d="M9.500 8V3h5v5M10 11.500v5M14 11.500v5M8.500 20v1.500M15.500 20v1.500"/></symbol>
   <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19z"/></symbol>
   <symbol id="i-precio" viewBox="0 0 24 24"><path d="M12 3h8a1 1 0 0 1 1 1v8l-9 9-9-9z"/><circle cx="16.500" cy="7.500" r="1.300"/></symbol>
-  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.500 20.500l1.300-4.600A8.700 8.700 0 1 1 8.200 19.200z"/><path d="M8.800 8c-.7 1.500.3 3.600 1.900 5.200s3.700 2.600 5.200 1.900l.3-1.700-2-1-1 .9c-1.100-.5-2-1.400-2.500-2.500l.9-1-1-2z" fill="currentColor" stroke-width=".6"/></symbol>
+  <symbol id="i-kilos" viewBox="0 0 24 24"><path d="M4 10h16l-1.800 9a2 2 0 0 1-2 1.600H7.800a2 2 0 0 1-2-1.600zM7 10c0-4 3-4.500 5-2 2-2.500 5-2 5 2M9.500 13.500v4M14.500 13.500v4"/></symbol>
 </defs></svg>
 
+<script src="en.js"></script>
 <script src="app.js"></script>
+<script src="soap.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
